@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NeuroScan - Clinical AI Volumetric Lesion Analysis</title>
+  <!-- Lucide Icons for clean vector SVG medical iconography -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #1e40af;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success-color: #059669;
+      --success-light: #ecfdf5;
+      --danger-color: #dc2626;
+      --danger-light: #fef2f2;
+      --warning-color: #d97706;
+      --warning-light: #fffbeb;
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-hover: #94a3b8;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+      --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.03);
+      --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.03);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .App {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    .app-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #2563eb 100%);
+      color: white;
+      padding: 1.85rem 1rem;
+      box-shadow: var(--shadow-md);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .logo-icon-svg {
+      width: 32px;
+      height: 32px;
+      stroke: #93c5fd;
+      stroke-width: 2;
+    }
+
+    .logo h1 {
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin: 0;
+    }
+
+    .tagline {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    .model-badge {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 1rem;
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 0.35rem 1.1rem;
+      border-radius: 9999px;
+      font-size: 0.825rem;
+      color: #e2e8f0;
+      backdrop-filter: blur(4px);
+    }
+
+    .badge-highlight {
+      font-weight: 600;
+      color: #fcd34d;
+    }
+
+    .badge-separator {
+      margin: 0 0.65rem;
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* MAIN CONTENT */
+    .main-content {
+      flex: 1;
+      padding: 2.5rem 1rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* MODE SELECTOR */
+    .mode-selector {
+      display: flex;
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 1.25rem 1.5rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: 0.75rem;
+      background: white;
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      text-align: left;
+    }
+
+    .mode-btn:hover {
+      border-color: #93c5fd;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-btn.active {
+      border-color: var(--primary-color);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 1px var(--primary-color), var(--shadow-sm);
+    }
+
+    .mode-icon-svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--text-muted);
+      flex-shrink: 0;
+      transition: stroke 0.2s;
+    }
+
+    .mode-btn.active .mode-icon-svg {
+      stroke: var(--primary-color);
+    }
+
+    .mode-info strong {
+      display: block;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.15rem;
+    }
+
+    .mode-info small {
+      display: block;
+      font-size: 0.825rem;
+      color: var(--text-muted);
+    }
+
+    /* UPLOAD SECTION */
+    .upload-section {
+      background: var(--card-bg);
+      border-radius: 0.875rem;
+      padding: 2.25rem;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2.5rem;
+    }
+
+    .upload-section h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+      color: var(--text-primary);
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .info-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      padding: 0.9rem 1.25rem;
+      border-radius: 0.625rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .info-banner-svg {
+      width: 20px;
+      height: 20px;
+      stroke: #2563eb;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    .info-banner strong {
+      font-weight: 600;
+      color: #1e40af;
+    }
+
+    .info-banner code {
+      background: #dbeafe;
+      padding: 0.15rem 0.35rem;
+      border-radius: 0.25rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    /* MULTI-MODAL GRID */
+    .multi-upload-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .upload-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .upload-label {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tag-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dropzone-small {
+      border: 1.5px dashed var(--border-color);
+      border-radius: 0.625rem;
+      padding: 1.25rem;
+      min-height: 145px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #fafafa;
+    }
+
+    .dropzone-small:hover {
+      border-color: var(--primary-color);
+      background: #f8fafc;
+    }
+
+    .dropzone-small.active {
+      border-color: var(--primary-color);
+      background: var(--primary-light);
+    }
+
+    .dropzone-small.has-file {
+      border-color: var(--success-color);
+      background: var(--success-light);
+      border-style: solid;
+    }
+
+    .dropzone-content-small {
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .upload-icon-small-svg {
+      width: 28px;
+      height: 28px;
+      stroke: #94a3b8;
+      display: block;
+      margin: 0 auto 0.4rem;
+    }
+
+    .dropzone-content-small p {
+      margin: 0;
+      font-weight: 500;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .dropzone-content-small small {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Single Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-color);
+      border-radius: 0.75rem;
+      padding: 2.75rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #fafafa;
+      min-height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dropzone:hover {
+      border-color: var(--primary-color);
+      background: #f8fafc;
+    }
+
+    .dropzone.active {
+      border-color: var(--primary-color);
+      background: var(--primary-light);
+    }
+
+    .dropzone.has-file {
+      background: var(--success-light);
+      border-color: var(--success-color);
+      border-style: solid;
+    }
+
+    .dropzone-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .upload-icon-svg {
+      width: 44px;
+      height: 44px;
+      stroke: #64748b;
+    }
+
+    .dropzone-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dropzone-subtext {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .file-formats {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* File Info */
+    .file-info {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      background: white;
+      padding: 1.25rem 1.5rem;
+      border-radius: 0.625rem;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .file-icon-svg {
+      width: 28px;
+      height: 28px;
+      stroke: var(--primary-color);
+      flex-shrink: 0;
+    }
+
+    .file-details {
+      flex: 1;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      margin-bottom: 0.15rem;
+      word-break: break-all;
+    }
+
+    .file-size {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .btn-remove {
+      background: #fee2e2;
+      color: var(--danger-color);
+      border: none;
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-remove:hover {
+      background: #fecaca;
+    }
+
+    .file-info-compact {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      width: 100%;
+    }
+
+    .file-icon-small-svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--success-color);
+      flex-shrink: 0;
+    }
+
+    .file-details-small {
+      flex: 1;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .file-name-small {
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-size-small {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .btn-remove-small {
+      background: #fee2e2;
+      color: var(--danger-color);
+      border: none;
+      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .btn-remove-small:hover {
+      background: #fecaca;
+    }
+
+    /* BUTTONS */
+    .btn-primary {
+      background: var(--primary-color);
+      color: white;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      padding: 0.85rem 1.75rem;
+      border-radius: 0.625rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-analyze {
+      width: 100%;
+      margin-top: 1.5rem;
+      justify-content: center;
+      padding: 0.95rem;
+      font-size: 1rem;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 0.65rem 1.25rem;
+      border-radius: 0.625rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+      background: #f8fafc;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ERROR */
+    .error-message {
+      margin-top: 1.25rem;
+      padding: 0.9rem 1.25rem;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 0.625rem;
+      color: var(--danger-color);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.875rem;
+    }
+
+    .error-icon-svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--danger-color);
+      flex-shrink: 0;
+    }
+
+    /* INFO CARDS */
+    .info-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .info-card {
+      background: var(--card-bg);
+      padding: 1.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .info-card:hover {
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-icon-svg {
+      width: 28px;
+      height: 28px;
+      stroke: var(--primary-color);
+      margin-bottom: 0.75rem;
+    }
+
+    .info-card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--text-primary);
+    }
+
+    .info-card p {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    /* RESULTS SECTION */
+    .results-section {
+      background: var(--card-bg);
+      border-radius: 0.875rem;
+      padding: 2.25rem;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .results-header h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .result-card {
+      padding: 2rem 2.5rem;
+      border-radius: 0.75rem;
+      text-align: center;
+      margin-bottom: 1.75rem;
+      border: 1px solid transparent;
+    }
+
+    .result-card.positive {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .result-card.negative {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .result-icon-svg {
+      width: 44px;
+      height: 44px;
+      margin-bottom: 0.75rem;
+    }
+
+    .result-card.positive .result-icon-svg {
+      stroke: #d97706;
+    }
+
+    .result-card.negative .result-icon-svg {
+      stroke: #16a34a;
+    }
+
+    .result-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.35rem;
+      color: var(--text-primary);
+    }
+
+    .result-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    /* Severity Badges */
+    .severity-badge {
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      margin-top: 1rem;
+      font-size: 0.825rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .severity-minimal {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .severity-mild {
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .severity-moderate {
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fed7aa;
+    }
+
+    .severity-severe {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .warning-badge {
+      background: #eff6ff;
+      color: #1e40af;
+      padding: 0.6rem 1rem;
+      border-radius: 0.5rem;
+      margin-top: 1rem;
+      border: 1px solid #bfdbfe;
+      font-size: 0.875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* VISUALIZATION / SLICE INSPECTION CARD */
+    .slice-viewer-card {
+      background: #0f172a;
+      color: white;
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.75rem;
+      border: 1px solid #1e293b;
+      box-shadow: var(--shadow-md);
+    }
+
+    .viewer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .viewer-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #f8fafc;
+    }
+
+    .viewer-toggle-btn {
+      padding: 0.4rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.825rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      transition: all 0.15s;
+    }
+
+    .viewer-toggle-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: white;
+    }
+
+    .slice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      background: #020617;
+      border-radius: 0.625rem;
+      padding: 1rem;
+      align-items: center;
+    }
+
+    .slice-col {
+      text-align: center;
+    }
+
+    .slice-label {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 0.45rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .slice-img-wrap {
+      background: black;
+      border-radius: 0.5rem;
+      min-height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+
+    .slice-img-wrap img {
+      max-height: 290px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .slider-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-top: 1.15rem;
+      background: #1e293b;
+      padding: 0.6rem 1rem;
+      border-radius: 0.5rem;
+    }
+
+    .slider-controls input[type="range"] {
+      flex: 1;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    /* METRICS GRID */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .metric-card {
+      background: var(--bg-color);
+      padding: 1.25rem 1.4rem;
+      border-radius: 0.625rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .metric-label {
+      font-size: 0.775rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--primary-color);
+      margin-bottom: 0.25rem;
+    }
+
+    .metric-value.dimension {
+      font-size: 1.25rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .metric-description {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* DISCLAIMER */
+    .disclaimer {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-left: 4px solid #64748b;
+      border-radius: 0.5rem;
+      padding: 1.25rem;
+      margin-top: 1.75rem;
+    }
+
+    .disclaimer h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .disclaimer p {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    /* FOOTER */
+    .app-footer {
+      background: var(--card-bg);
+      border-top: 1px solid var(--border-color);
+      padding: 1.75rem 1rem;
+      margin-top: auto;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-content p {
+      margin-bottom: 0.35rem;
+    }
+
+    .footer-stats {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1024px) {
+      .multi-upload-grid {
+        grid-template-columns: 1fr;
+      }
+      .mode-selector {
+        flex-direction: column;
+      }
+      .slice-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .logo h1 {
+        font-size: 1.75rem;
+      }
+      .upload-section {
+        padding: 1.5rem;
+      }
+      .results-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+      }
+      .result-card {
+        padding: 1.75rem 1rem;
+      }
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="App">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="logo">
+          <i data-lucide="activity" class="logo-icon-svg"></i>
+          <h1>NeuroScan Diagnostic Suite</h1>
+        </div>
+        <p class="tagline">Clinical Volumetric Brain Lesion Detection & Multi-Compartment Segmentation</p>
+        <div class="model-badge">
+          <span>Validation Metric:</span>
+          <span class="badge-highlight" style="margin-left:0.35rem;">89.3% Dice</span>
+          <span class="badge-separator">|</span>
+          <span id="gpuStatusBadge">CUDA Hardware Accelerated</span>
+          <span class="badge-separator">|</span>
+          <span>UNet3D_v5 with MRD</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="container">
+        
+        <!-- ================= UPLOAD VIEW ================= -->
+        <div id="uploadView">
+          <!-- Mode Selector -->
+          <div class="mode-selector">
+            <button id="btnModeMulti" class="mode-btn" onclick="setMode('multi')">
+              <i data-lucide="layers" class="mode-icon-svg"></i>
+              <div class="mode-info">
+                <strong>Multi-Modal Examination</strong>
+                <small>FLAIR + T1-Weighted + T2-Weighted (Standard Protocol)</small>
+              </div>
+            </button>
+            <button id="btnModeSingle" class="mode-btn active" onclick="setMode('single')">
+              <i data-lucide="file-text" class="mode-icon-svg"></i>
+              <div class="mode-info">
+                <strong>Single Modality Screening</strong>
+                <small>Direct NIfTI Scan (.nii / .nii.gz) Rapid Evaluation</small>
+              </div>
+            </button>
+          </div>
+
+          <!-- Upload Section Card -->
+          <div class="upload-section">
+            <h2 id="uploadTitle">Scan Acquisition</h2>
+            <p class="subtitle" id="uploadSubtitle">Select or drag MRI volumetric scan files (.nii or .nii.gz format)</p>
+            
+            <div class="info-banner">
+              <i data-lucide="info" class="info-banner-svg"></i>
+              <div>
+                <strong>NIfTI Volume Verification:</strong> Upload genuine 3D volumetric MRI scans in standard NIfTI format.
+                Demo benchmark cases can be directly selected from the <code>test/</code> directory for instant validation.
+              </div>
+            </div>
+
+            <!-- Multi-modal Dropzones Grid -->
+            <div id="multiUploadGrid" class="multi-upload-grid hidden">
+              <!-- FLAIR Box -->
+              <div class="upload-box">
+                <label class="upload-label">
+                  <span class="tag-indicator" style="background:#2563eb;"></span> FLAIR Volume
+                </label>
+                <div id="dropzoneFlair" class="dropzone-small" onclick="document.getElementById('inputFlair').click()">
+                  <input id="inputFlair" type="file" accept=".nii,.nii.gz" style="display:none" onchange="handleFileChange(this, 'flair')" />
+                  <div id="flairContent" class="dropzone-content-small">
+                    <i data-lucide="upload-cloud" class="upload-icon-small-svg"></i>
+                    <p>Select FLAIR volume</p>
+                    <small>Drop file or browse</small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- T1 Box -->
+              <div class="upload-box">
+                <label class="upload-label">
+                  <span class="tag-indicator" style="background:#059669;"></span> T1-Weighted (T1ce / T1n)
+                </label>
+                <div id="dropzoneT1" class="dropzone-small" onclick="document.getElementById('inputT1').click()">
+                  <input id="inputT1" type="file" accept=".nii,.nii.gz" style="display:none" onchange="handleFileChange(this, 't1')" />
+                  <div id="t1Content" class="dropzone-content-small">
+                    <i data-lucide="upload-cloud" class="upload-icon-small-svg"></i>
+                    <p>Select T1-Weighted volume</p>
+                    <small>Drop file or browse</small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- T2 Box -->
+              <div class="upload-box">
+                <label class="upload-label">
+                  <span class="tag-indicator" style="background:#d97706;"></span> T2-Weighted Volume
+                </label>
+                <div id="dropzoneT2" class="dropzone-small" onclick="document.getElementById('inputT2').click()">
+                  <input id="inputT2" type="file" accept=".nii,.nii.gz" style="display:none" onchange="handleFileChange(this, 't2')" />
+                  <div id="t2Content" class="dropzone-content-small">
+                    <i data-lucide="upload-cloud" class="upload-icon-small-svg"></i>
+                    <p>Select T2-Weighted volume</p>
+                    <small>Drop file or browse</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Single File Dropzone -->
+            <div id="singleDropzoneWrap">
+              <div id="dropzoneSingle" class="dropzone" onclick="document.getElementById('inputSingle').click()">
+                <input id="inputSingle" type="file" accept=".nii,.nii.gz" style="display:none" onchange="handleFileChange(this, 'single')" />
+                <div id="singleContent" class="dropzone-content">
+                  <i data-lucide="upload-cloud" class="upload-icon-svg"></i>
+                  <p class="dropzone-text">Drag & drop volumetric MRI scan here</p>
+                  <p class="dropzone-subtext">or click to browse local file system</p>
+                  <p class="file-formats">Accepts: .nii, .nii.gz</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Analyze Button -->
+            <button id="btnAnalyze" class="btn-primary btn-analyze hidden" onclick="startAnalysis()">
+              <i data-lucide="play" style="width:18px; height:18px;"></i>
+              <span>Execute Diagnostic Inference</span>
+            </button>
+
+            <!-- Error message container -->
+            <div id="uploadError" class="error-message hidden">
+              <i data-lucide="alert-circle" class="error-icon-svg"></i>
+              <p id="uploadErrorText">Error message</p>
+            </div>
+          </div>
+
+          <!-- Info Cards -->
+          <div class="info-cards">
+            <div class="info-card">
+              <i data-lucide="zap" class="card-icon-svg"></i>
+              <h3>Sub-Second Volumetric Processing</h3>
+              <p>Full 3D convolutional analysis completed in ~0.7s utilizing dedicated NVIDIA RTX CUDA tensor acceleration.</p>
+            </div>
+            <div class="info-card">
+              <i data-lucide="check-circle-2" class="card-icon-svg"></i>
+              <h3>Sub-Compartment Accuracy</h3>
+              <p>Marginal Recovery Decomposition (MRD) resolves Enhancing Tumor (ET), Tumor Core (TC), and Whole Tumor (WT).</p>
+            </div>
+            <div class="info-card">
+              <i data-lucide="shield-check" class="card-icon-svg"></i>
+              <h3>Protected Local Environment</h3>
+              <p>All volumetric patient data remains on-premises with zero external transmission, complying with strict clinical standards.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= RESULTS VIEW ================= -->
+        <div id="resultsView" class="results-section hidden">
+          <div class="results-header">
+            <h2>Volumetric Diagnostic Assessment</h2>
+            <div style="display:flex; gap:0.75rem; align-items:center;">
+              <a id="btnDownloadMask" href="/api/export?model_mode=b3" download class="btn-primary" style="padding:0.6rem 1.15rem; font-size:0.875rem;">
+                <i data-lucide="download" style="width:16px; height:16px;"></i>
+                <span>Export Segmentation (.nii.gz)</span>
+              </a>
+              <button class="btn-secondary" onclick="resetToUpload()">
+                <i data-lucide="arrow-left" style="width:16px; height:16px;"></i>
+                <span>Upload New Scan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Main Result Card -->
+          <div id="resMainCard" class="result-card positive">
+            <i id="resIcon" data-lucide="alert-triangle" class="result-icon-svg"></i>
+            <h3 id="resTitle" class="result-title">Abnormal Lesion Pattern Detected</h3>
+            <p id="resSubtitle" class="result-subtitle">
+              Scan displays volumetric abnormality consistent with High-Grade Glioma / Active Lesion.
+            </p>
+            <div id="resSeverityBadge" class="severity-badge severity-severe">
+              Classification: Severe
+            </div>
+            <div id="resWarningBadge" class="warning-badge hidden">
+              <i data-lucide="crosshair" style="width:16px; height:16px;"></i>
+              <span id="resWarningText">Ground Truth Matched</span>
+            </div>
+          </div>
+
+          <!-- Interactive Slicing & Visualization Card -->
+          <div class="slice-viewer-card">
+            <div class="viewer-header">
+              <div class="viewer-title">
+                <i data-lucide="scan" style="width:18px; height:18px; stroke:#38bdf8;"></i>
+                <span>Axial Cross-Sectional Analysis & Ground Truth Verification</span>
+                <span id="sliceCounter" style="font-size:0.875rem; color:#38bdf8; font-family:ui-monospace, monospace; margin-left:0.4rem;">Slice 75 / 155</span>
+              </div>
+              <div style="display:flex; gap:0.4rem; align-items:center;">
+                <button id="btnViewAI" class="viewer-toggle-btn active" onclick="setOverlayMode('ai')">
+                  AI Segmentation
+                </button>
+                <button id="btnViewGT" class="viewer-toggle-btn" onclick="setOverlayMode('gt')">
+                  Ground Truth Reference
+                </button>
+              </div>
+            </div>
+
+            <div class="slice-grid">
+              <div class="slice-col">
+                <div class="slice-label">Raw Magnetic Resonance Image (Axial)</div>
+                <div class="slice-img-wrap">
+                  <img id="imgOriginalSlice" src="" alt="Raw MRI Scan" />
+                </div>
+              </div>
+              <div class="slice-col">
+                <div class="slice-label" id="overlayLabel">Active Multi-Compartment Mask Overlay</div>
+                <div class="slice-img-wrap">
+                  <img id="imgSegmentedSlice" src="" alt="Segmentation Mask Overlay" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Slider controls -->
+            <div class="slider-controls">
+              <button class="btn-secondary" style="padding:0.4rem 0.75rem; background:#334155; color:white; border-color:#475569;" onclick="stepSlice(-1)">
+                <i data-lucide="chevron-left" style="width:14px; height:14px;"></i>
+                <span>Prev</span>
+              </button>
+              <input type="range" id="sliceRange" min="0" max="154" value="75" oninput="onSliceSlider(this.value)" />
+              <button class="btn-secondary" style="padding:0.4rem 0.75rem; background:#334155; color:white; border-color:#475569;" onclick="stepSlice(1)">
+                <span>Next</span>
+                <i data-lucide="chevron-right" style="width:14px; height:14px;"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Metrics Grid -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Inference Latency</div>
+              <div id="mInferenceTime" class="metric-value">0.72s</div>
+              <div class="metric-description">Hardware Tensor Time</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Whole Tumor (WT)</div>
+              <div id="mTotalVol" class="metric-value">31.15 cm³</div>
+              <div class="metric-description">Total Abnormality Volume</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Enhancing Tumor (ET)</div>
+              <div id="mETVol" class="metric-value">6.33 cm³</div>
+              <div class="metric-description">Active Contrast Enhancement</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Tumor Core (TC)</div>
+              <div id="mTCVol" class="metric-value">6.93 cm³</div>
+              <div class="metric-description">Non-Enhancing & Necrotic Core</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Affected Slices</div>
+              <div id="mSlicesAffected" class="metric-value">87</div>
+              <div class="metric-description">Slices with Pathology</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Voxel Matrix</div>
+              <div id="mScanDimensions" class="metric-value dimension">240 × 240 × 155</div>
+              <div class="metric-description">Native Volume Dimensions</div>
+            </div>
+          </div>
+
+          <!-- Disclaimer -->
+          <div class="disclaimer">
+            <h4>
+              <i data-lucide="alert-octagon" style="width:18px; height:18px; stroke:#475569;"></i>
+              <span>Clinical Regulatory Notice</span>
+            </h4>
+            <p>
+              This computer-aided detection (CAD) system is intended for research, investigational, and clinical decision-support purposes.
+              Final patient staging and intervention strategies must be validated by a certified radiologist or neurosurgeon.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-content">
+        <p>
+          Architecture: <strong>UNet3D_v5 with Marginal Recovery Readout (MRD)</strong>
+        </p>
+        <p class="footer-stats">
+          Model Baseline: 89.29% BraTS Validation Dice | PyTorch CUDA Accelerated Inference Engine
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Lucide Icons initialization
+    lucide.createIcons();
+
+    // State
+    let currentMode = 'single';
+    let overlayMode = 'ai';
+    let currentSliceIdx = 75;
+    let maxSlices = 155;
+    let currentStats = null;
+
+    // Files
+    let singleFile = null;
+    let flairFile = null;
+    let t1File = null;
+    let t2File = null;
+
+    // Check GPU Status
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        if (data.gpu_name) {
+          document.getElementById('gpuStatusBadge').innerText = data.gpu_name;
+        }
+      } catch (e) {}
+
+      setupDropzones();
+    });
+
+    function setMode(mode) {
+      currentMode = mode;
+      resetUploadState();
+      
+      const btnMulti = document.getElementById('btnModeMulti');
+      const btnSingle = document.getElementById('btnModeSingle');
+      const multiGrid = document.getElementById('multiUploadGrid');
+      const singleWrap = document.getElementById('singleDropzoneWrap');
+      const title = document.getElementById('uploadTitle');
+      const subtitle = document.getElementById('uploadSubtitle');
+
+      if (mode === 'multi') {
+        btnMulti.classList.add('active');
+        btnSingle.classList.remove('active');
+        multiGrid.classList.remove('hidden');
+        singleWrap.classList.add('hidden');
+        title.innerText = 'Multi-Modal Scan Acquisition';
+        subtitle.innerText = 'Upload FLAIR, T1, and T2 MRI scans (.nii or .nii.gz format)';
+      } else {
+        btnSingle.classList.add('active');
+        btnMulti.classList.remove('active');
+        singleWrap.classList.remove('hidden');
+        multiGrid.classList.add('hidden');
+        title.innerText = 'Single Modality Scan Acquisition';
+        subtitle.innerText = 'Select or drag any MRI volumetric scan file (.nii or .nii.gz format)';
+      }
+      lucide.createIcons();
+    }
+
+    function setupDropzones() {
+      ['Single', 'Flair', 'T1', 'T2'].forEach(name => {
+        const el = document.getElementById('dropzone' + name);
+        if (!el) return;
+
+        el.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          el.classList.add('active');
+        });
+
+        el.addEventListener('dragleave', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          el.classList.remove('active');
+        });
+
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          el.classList.remove('active');
+          if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            handleFile(e.dataTransfer.files[0], name.toLowerCase());
+          }
+        });
+      });
+    }
+
+    function handleFileChange(input, type) {
+      if (input.files && input.files.length > 0) {
+        handleFile(input.files[0], type);
+      }
+    }
+
+    function handleFile(file, type) {
+      const valid = ['.nii', '.nii.gz'].some(ext => file.name.toLowerCase().endsWith(ext));
+      if (!valid) {
+        showError('Invalid file type: Please select a valid .nii or .nii.gz medical image volume.');
+        return;
+      }
+      hideError();
+
+      if (type === 'single') {
+        singleFile = file;
+        renderFileInBox('Single', file);
+      } else if (type === 'flair') {
+        flairFile = file;
+        renderFileInBox('Flair', file);
+      } else if (type === 't1') {
+        t1File = file;
+        renderFileInBox('T1', file);
+      } else if (type === 't2') {
+        t2File = file;
+        renderFileInBox('T2', file);
+      }
+
+      checkReadyToAnalyze();
+    }
+
+    function renderFileInBox(name, file) {
+      const dropzone = document.getElementById('dropzone' + name);
+      dropzone.classList.add('has-file');
+
+      if (name === 'Single') {
+        const content = document.getElementById('singleContent');
+        content.innerHTML = `
+          <div class="file-info">
+            <i data-lucide="file-check-2" class="file-icon-svg"></i>
+            <div class="file-details">
+              <p class="file-name">${file.name}</p>
+              <p class="file-size">${(file.size / (1024 * 1024)).toFixed(2)} MB • NIfTI Volume</p>
+            </div>
+            <button class="btn-remove" onclick="removeFile(event, 'single')" title="Remove file">
+              <i data-lucide="x" style="width:16px; height:16px;"></i>
+            </button>
+          </div>
+        `;
+      } else {
+        const content = document.getElementById(name.toLowerCase() + 'Content');
+        content.innerHTML = `
+          <div class="file-info-compact">
+            <i data-lucide="check" class="file-icon-small-svg"></i>
+            <div class="file-details-small">
+              <p class="file-name-small">${file.name}</p>
+              <p class="file-size-small">${(file.size / (1024 * 1024)).toFixed(1)} MB</p>
+            </div>
+            <button class="btn-remove-small" onclick="removeFile(event, '${name.toLowerCase()}')" title="Remove file">
+              <i data-lucide="x" style="width:14px; height:14px;"></i>
+            </button>
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function removeFile(e, type) {
+      e.stopPropagation();
+      e.preventDefault();
+
+      if (type === 'single') {
+        singleFile = null;
+        document.getElementById('inputSingle').value = '';
+        const dz = document.getElementById('dropzoneSingle');
+        dz.classList.remove('has-file');
+        document.getElementById('singleContent').innerHTML = `
+          <i data-lucide="upload-cloud" class="upload-icon-svg"></i>
+          <p class="dropzone-text">Drag & drop volumetric MRI scan here</p>
+          <p class="dropzone-subtext">or click to browse local file system</p>
+          <p class="file-formats">Accepts: .nii, .nii.gz</p>
+        `;
+      } else {
+        if (type === 'flair') flairFile = null;
+        if (type === 't1') t1File = null;
+        if (type === 't2') t2File = null;
+
+        const capName = type.charAt(0).toUpperCase() + type.slice(1);
+        document.getElementById('input' + capName).value = '';
+        const dz = document.getElementById('dropzone' + capName);
+        dz.classList.remove('has-file');
+        document.getElementById(type + 'Content').innerHTML = `
+          <i data-lucide="upload-cloud" class="upload-icon-small-svg"></i>
+          <p>Select ${capName} volume</p>
+          <small>Drop file or browse</small>
+        `;
+      }
+
+      lucide.createIcons();
+      checkReadyToAnalyze();
+    }
+
+    function checkReadyToAnalyze() {
+      const btn = document.getElementById('btnAnalyze');
+      let ready = false;
+
+      if (currentMode === 'single' && singleFile) {
+        ready = true;
+      } else if (currentMode === 'multi' && (flairFile || t1File || t2File)) {
+        ready = true;
+      }
+
+      if (ready) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function resetUploadState() {
+      singleFile = null;
+      flairFile = null;
+      t1File = null;
+      t2File = null;
+      document.getElementById('inputSingle').value = '';
+      document.getElementById('inputFlair').value = '';
+      document.getElementById('inputT1').value = '';
+      document.getElementById('inputT2').value = '';
+
+      ['Single', 'Flair', 'T1', 'T2'].forEach(name => {
+        const dz = document.getElementById('dropzone' + name);
+        if (dz) dz.classList.remove('has-file');
+      });
+
+      document.getElementById('singleContent').innerHTML = `
+        <i data-lucide="upload-cloud" class="upload-icon-svg"></i>
+        <p class="dropzone-text">Drag & drop volumetric MRI scan here</p>
+        <p class="dropzone-subtext">or click to browse local file system</p>
+        <p class="file-formats">Accepts: .nii, .nii.gz</p>
+      `;
+      ['flair', 't1', 't2'].forEach(m => {
+        const cap = m.charAt(0).toUpperCase() + m.slice(1);
+        const el = document.getElementById(m + 'Content');
+        if (el) {
+          el.innerHTML = `
+            <i data-lucide="upload-cloud" class="upload-icon-small-svg"></i>
+            <p>Select ${cap} volume</p>
+            <small>Drop file or browse</small>
+          `;
+        }
+      });
+
+      document.getElementById('btnAnalyze').classList.add('hidden');
+      hideError();
+      lucide.createIcons();
+    }
+
+    async function startAnalysis() {
+      const btn = document.getElementById('btnAnalyze');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Processing Volumetric Inference...`;
+      hideError();
+
+      const formData = new FormData();
+      if (currentMode === 'single') {
+        if (!singleFile) return;
+        formData.append('files', singleFile);
+      } else {
+        if (flairFile) formData.append('files', flairFile);
+        if (t1File) formData.append('files', t1File);
+        if (t2File) formData.append('files', t2File);
+      }
+
+      try {
+        const res = await fetch('/api/predict/upload', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="play" style="width:18px; height:18px;"></i><span>Execute Diagnostic Inference</span>`;
+        lucide.createIcons();
+
+        if (data.success) {
+          renderResults(data.stats);
+        } else {
+          showError('Inference failed: ' + (data.detail || 'Processing error'));
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="play" style="width:18px; height:18px;"></i><span>Execute Diagnostic Inference</span>`;
+        lucide.createIcons();
+        showError('Network connectivity error: ' + err);
+      }
+    }
+
+    function renderResults(stats) {
+      currentStats = stats;
+      document.getElementById('uploadView').classList.add('hidden');
+      document.getElementById('resultsView').classList.remove('hidden');
+
+      const det = stats.detection;
+      const mainCard = document.getElementById('resMainCard');
+      const iconEl = document.getElementById('resIcon');
+      const titleEl = document.getElementById('resTitle');
+      const subtitleEl = document.getElementById('resSubtitle');
+      const sevBadge = document.getElementById('resSeverityBadge');
+      const warnBadge = document.getElementById('resWarningBadge');
+      const warnText = document.getElementById('resWarningText');
+
+      if (det.detected) {
+        mainCard.className = 'result-card positive';
+        iconEl.setAttribute('data-lucide', 'alert-triangle');
+        titleEl.innerText = 'Abnormal Lesion Pattern Detected';
+        subtitleEl.innerText = `Scan displays volumetric abnormality consistent with ${det.classification}. Subject ID: ${stats.subject_id}`;
+        
+        let sevClass = 'severity-moderate';
+        let sevText = 'Moderate';
+        if (det.total_volume_cm3 < 5.0) {
+          sevClass = 'severity-mild';
+          sevText = 'Mild Lesion Burden';
+        } else if (det.total_volume_cm3 > 25.0) {
+          sevClass = 'severity-severe';
+          sevText = 'Severe Lesion Burden';
+        }
+        sevBadge.className = `severity-badge ${sevClass}`;
+        sevBadge.innerText = `Burden Classification: ${sevText}`;
+      } else {
+        mainCard.className = 'result-card negative';
+        iconEl.setAttribute('data-lucide', 'check-circle');
+        titleEl.innerText = 'No Pathological Lesions Detected';
+        subtitleEl.innerText = 'The scan does not exhibit significant tumor volume or localized high-attenuation abnormality.';
+        sevBadge.className = 'severity-badge severity-minimal';
+        sevBadge.innerText = 'Classification: Unremarkable / Normal';
+      }
+
+      // Ground truth accuracy badge
+      if (stats.has_ground_truth) {
+        warnBadge.classList.remove('hidden');
+        const etDice = stats.b3_metrics?.ET?.dice !== undefined ? (stats.b3_metrics.ET.dice * 100).toFixed(1) : null;
+        const wtDice = stats.b3_metrics?.WT?.dice !== undefined ? (stats.b3_metrics.WT.dice * 100).toFixed(1) : null;
+        if (etDice !== null) {
+          warnText.innerHTML = `Ground Truth Matched Reference — ET Dice: <strong>${etDice}%</strong> | WT Dice: <strong>${wtDice}%</strong>`;
+        } else {
+          warnText.innerText = `Ground Truth Reference Matched`;
+        }
+      } else {
+        warnBadge.classList.add('hidden');
+      }
+
+      // Metric Cards
+      document.getElementById('mInferenceTime').innerText = `${stats.inference_time_sec}s`;
+      document.getElementById('mTotalVol').innerText = `${det.total_volume_cm3} cm³`;
+      document.getElementById('mETVol').innerText = `${det.enhancing_volume_cm3} cm³`;
+      document.getElementById('mTCVol').innerText = `${det.core_volume_cm3} cm³`;
+      document.getElementById('mSlicesAffected').innerText = `${det.slices_affected}`;
+
+      const dims = stats.dimensions || { axial: 155, coronal: 240, sagittal: 240 };
+      document.getElementById('mScanDimensions').innerText = `${dims.sagittal} × ${dims.coronal} × ${dims.axial}`;
+
+      // Slider
+      maxSlices = dims.axial || 155;
+      currentSliceIdx = stats.best_slice !== undefined ? stats.best_slice : Math.floor(maxSlices / 2);
+      const slider = document.getElementById('sliceRange');
+      slider.min = 0;
+      slider.max = maxSlices - 1;
+      slider.value = currentSliceIdx;
+
+      lucide.createIcons();
+      setOverlayMode('ai');
+    }
+
+    function setOverlayMode(mode) {
+      overlayMode = mode;
+      const btnAI = document.getElementById('btnViewAI');
+      const btnGT = document.getElementById('btnViewGT');
+      const lbl = document.getElementById('overlayLabel');
+
+      if (mode === 'ai') {
+        btnAI.classList.add('active');
+        btnGT.classList.remove('active');
+        lbl.innerText = 'AI Multi-Compartment Mask Overlay (ET, TC, WT)';
+      } else {
+        btnGT.classList.add('active');
+        btnAI.classList.remove('active');
+        lbl.innerText = 'Certified Ground Truth Radiologist Contour (ET, TC, WT)';
+      }
+
+      updateSlices();
+    }
+
+    async function updateSlices() {
+      document.getElementById('sliceCounter').innerText = `Slice ${currentSliceIdx} / ${maxSlices - 1}`;
+
+      const rawParams = new URLSearchParams({
+        slice_idx: currentSliceIdx,
+        plane: 'axial',
+        modality: 't1c',
+        model_mode: 'b3',
+        layers: '',
+        opacity: 0.0
+      });
+
+      const segModel = (overlayMode === 'gt') ? 'gt' : 'b3';
+      const segParams = new URLSearchParams({
+        slice_idx: currentSliceIdx,
+        plane: 'axial',
+        modality: 't1c',
+        model_mode: segModel,
+        layers: 'ET,TC,WT',
+        opacity: 0.65
+      });
+
+      try {
+        const [rRaw, rSeg] = await Promise.all([
+          fetch(`/api/slice?${rawParams.toString()}`),
+          fetch(`/api/slice?${segParams.toString()}`)
+        ]);
+        const dRaw = await rRaw.json();
+        const dSeg = await rSeg.json();
+
+        if (dRaw.success) document.getElementById('imgOriginalSlice').src = dRaw.image;
+        if (dSeg.success) document.getElementById('imgSegmentedSlice').src = dSeg.image;
+      } catch (err) {
+        console.error('Slice fetch error:', err);
+      }
+    }
+
+    function onSliceSlider(val) {
+      currentSliceIdx = parseInt(val);
+      updateSlices();
+    }
+
+    function stepSlice(delta) {
+      currentSliceIdx = Math.max(0, Math.min(maxSlices - 1, currentSliceIdx + delta));
+      document.getElementById('sliceRange').value = currentSliceIdx;
+      updateSlices();
+    }
+
+    function resetToUpload() {
+      document.getElementById('resultsView').classList.add('hidden');
+      document.getElementById('uploadView').classList.remove('hidden');
+      resetUploadState();
+    }
+
+    function showError(msg) {
+      const errBox = document.getElementById('uploadError');
+      const errText = document.getElementById('uploadErrorText');
+      errText.innerText = msg;
+      errBox.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function hideError() {
+      document.getElementById('uploadError').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

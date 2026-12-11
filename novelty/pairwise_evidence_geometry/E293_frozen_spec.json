@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-04 14:24:38",
+  "timestamp": "2026-10-14 16:39:47",
   "locked_tau_et_star": 0.15,
   "locked_tau_wt_star": 0.5,
   "primary_endpoint": "mean_per_subject_dice",
