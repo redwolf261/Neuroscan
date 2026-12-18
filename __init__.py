@@ -1,1 +1,0 @@
-"""NeuroScan optimization research project."""

@@ -1,32 +1,43 @@
-# ==============================================================================
-# NeuroScan .gitignore
-# Comprehensive rules to ensure anyone can clone, develop, train, preprocess,
-# and evaluate NeuroScan without accidental large file tracking or bloat.
-# ==============================================================================
+# ================================================================
+# Neuroscan Project .gitignore
+# Excludes large datasets, models, and temporary files
+# ================================================================
 
-# ------------------------------------------------------------------------------
-# 1. Python Virtual Environments & Packages
-# ------------------------------------------------------------------------------
-.venv/
-venv/
-venv_gpu/
-env/
-ENV/
-env.bak/
-venv.bak/
-conda/
-.conda/
-*_env/
-.env
-.env.*
+# ================================================================
+# LARGE DATASETS (excluded to avoid GitHub size limits)
+# ================================================================
+Dataset/
+LGG/
+ESSENTIAL_MODELS_BACKUP/
+*.nii
+*.nii.gz
+*.h5
+*.hdf5
 
-# ------------------------------------------------------------------------------
-# 2. Python Caching & Build Artifacts
-# ------------------------------------------------------------------------------
+# Model checkpoints (can be shared via releases or external links)
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+
+# Preprocessed data
+**/preprocessed/
+**/processed/
+**/.resume_checkpoints/
+
+# ================================================================
+# PYTHON
+# ================================================================
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
+
+# Distribution / packaging
+.Python
 build/
 develop-eggs/
 dist/
@@ -39,169 +50,315 @@ parts/
 sdist/
 var/
 wheels/
+pip-wheel-metadata/
+share/python-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
 htmlcov/
-.cache/
-**/.cache/
-*.cache
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
 
-# ------------------------------------------------------------------------------
-# 3. Medical Imaging Datasets & Raw Cohorts (Large Binaries, Never Tracked)
-# ------------------------------------------------------------------------------
-# Ignore all cohort data, training, validation, and cache subdirectories in Dataset/
-Dataset/*/
-!Dataset/*.py
-!Dataset/__init__.py
-Dataset/Training/
-Dataset/Validation/
-Dataset/Testing/
-Dataset/Test/
-Dataset/BraTS*/
-Dataset/brats*/
-Dataset/_resize_cache/
-Dataset/cache_*/
-Dataset/*_cache/
-Dataset/raw/
-Dataset/Raw/
-Dataset/processed/
-Dataset/preprocessed/
-Dataset/downloads/
-PediMS/
-data/
-**/data/
+# Jupyter Notebook
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
 
-# Medical image volume formats
-*.nii
-*.nii.gz
-*.dcm
-*.dicom
-*.mha
-*.mhd
-*.nrrd
+# IPython
+profile_default/
+ipython_config.py
 
-# ------------------------------------------------------------------------------
-# 4. Numerical Dumps, Large Arrays & Feature Extractions
-# ------------------------------------------------------------------------------
-*.npz
-*.npy
-*.arrow
-*.parquet
-*.feather
-*.h5
-*.hdf5
+# Virtual environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+.virtualenv/
 
-# Pickle & serialized dumps (keeps small tracked configs/manifests whitelisted)
-*.pkl
-*.pickle
-*.joblib
-!experiments/exp_e12_eggo_m/e170/rhat_enc1_predictor.pkl
-!experiments/exp_forensics/TRAJECTORY_vectors.pkl
+# PyCharm
+.idea/
 
-# Large probe/vector dumps (e.g. E185_probe.pkl was 9.67GB)
-*_probe.pkl
-*_vectors.pkl
-novelty/**/*_probe.pkl
-novelty/**/*_vectors.pkl
+# VS Code
+.vscode/
+*.code-workspace
 
-# Extracted volume feature dumps
-**/extracted/
-experiments/**/extracted/
+# Spyder project settings
+.spyderproject
+.spyproject
 
-# ------------------------------------------------------------------------------
-# 5. Model Weights, Checkpoints & Serialization Formats
-# ------------------------------------------------------------------------------
-*.pt
-*.pth
-*.ckpt
-*.safetensors
-*.bin
-*.onnx
-*.engine
-*.weights
-*.pb
+# Rope project settings
+.ropeproject
 
-# Checkpoint and weight directories anywhere in repo
-checkpoints/
-**/checkpoints/
-weights/
-**/weights/
-saved_models/
-**/saved_models/
-experiments/**/checkpoints/
-experiments/**/runs/**/checkpoints/
+# mkdocs documentation
+/site
 
-# ------------------------------------------------------------------------------
-# 6. ML Experiment Tracking, Run Artifacts & Profiling
-# ------------------------------------------------------------------------------
-wandb/
-**/wandb/
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# ================================================================
+# WEB APPLICATION
+# ================================================================
+# Node.js
+05_webapp/ms_detector_webapp/frontend/node_modules/
+05_webapp/ms_detector_webapp/frontend/build/
+05_webapp/ms_detector_webapp/frontend/.env.local
+05_webapp/ms_detector_webapp/frontend/.env.development.local
+05_webapp/ms_detector_webapp/frontend/.env.test.local
+05_webapp/ms_detector_webapp/frontend/.env.production.local
+
+# Backend uploads
+05_webapp/ms_detector_webapp/backend/uploads/
+05_webapp/ms_detector_webapp/backend/temp/
+05_webapp/ms_detector_webapp/backend/.env
+
+# npm
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+package-lock.json
+yarn.lock
+
+# ================================================================
+# MACHINE LEARNING / TRAINING
+# ================================================================
+# TensorBoard logs
 runs/
-**/runs/
-lightning_logs/
-**/lightning_logs/
-mlruns/
-**/mlruns/
+logs/
 tensorboard/
-**/tensorboard/
+lightning_logs/
 
-# PyTorch profiler traces
-*.pt.trace.json
-*.pt.trace.json.gz
+# Weights & Biases
+wandb/
 
-# ------------------------------------------------------------------------------
-# 7. Model Predictions & Inference Outputs
-# ------------------------------------------------------------------------------
-predictions/
-**/predictions/
-inference_outputs/
-**/inference_outputs/
+# MLflow
+mlruns/
+
+# Training outputs
+output/
 outputs/
-**/outputs/
-eval_outputs/
-**/eval_outputs/
+checkpoints/
+*.log
+*.csv
+results/
+experiments/
 
-# ------------------------------------------------------------------------------
-# 8. External Research Infra Caches & HuggingFace Models
-# ------------------------------------------------------------------------------
-research_infra/ood_crossshift/hf_cache/
-research_infra/ood_crossshift/GeneralisationGeneralises/
-hf_cache/
-**/hf_cache/
-torch_cache/
+# ================================================================
+# OPERATING SYSTEM
+# ================================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
 
-# ------------------------------------------------------------------------------
-# 9. Downloaded Archives & Compressed Data
-# ------------------------------------------------------------------------------
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ================================================================
+# IDEs and Editors
+# ================================================================
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.pidb
+*.sln.iml
+.vs/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Sublime Text
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+*.sublime-workspace
+*.sublime-project
+
+# Vim
+[._]*.s[a-v][a-z]
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]
+Session.vim
+Sessionx.vim
+.netrwhist
+tags
+[._]*.un~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# ================================================================
+# ARCHIVES & BACKUPS
+# ================================================================
+*.zip
 *.tar
 *.tar.gz
-*.tgz
-*.7z
 *.rar
-*.zip
-# Whitelist small evidence archive already tracked in repository
-!neuroscan_experimental_evidence.zip
-
-# ------------------------------------------------------------------------------
-# 10. OS & IDE Configuration Files
-# ------------------------------------------------------------------------------
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-desktop.ini
-.vscode/
-.idea/
+*.7z
+*.bak
+*.backup
+*.old
+*.orig
 *.swp
 *.swo
 *~
-.claude/
-.gemini/
+
+# ================================================================
+# TEMPORARY FILES
+# ================================================================
+*.tmp
+*.temp
+tmp/
+temp/
+cache/
+
+# ================================================================
+# DOCUMENTATION (exclude large generated files)
+# ================================================================
+*.pdf
+# Exception: Keep small documentation PDFs
+!02_documentation/**/*.pdf
+
+# ================================================================
+# SPECIFIC PROJECT EXCLUSIONS
+# ================================================================
+# Archive folders (old code)
+07_archived/archive/
+07_archived/backups/
+07_archived/google_drive_backup/
+
+# Legacy utilities
+04_utilities/utilities_legacy/
+04_utilities/utils_legacy/
+
+# Test samples (can be large)
+05_webapp/ms_detector_webapp/test_samples/*.nii.gz
+05_webapp/ms_detector_webapp/test_samples/*.nii
+
+# ================================================================
+# KEEP IMPORTANT FILES (exceptions to above rules)
+# ================================================================
+# Keep small example models for testing
+!**/example_model_small.pth
+!**/demo_checkpoint.pt
+
+# Keep documentation
+!README.md
+!LICENSE
+!**/*.md
+
+# Keep configuration files
+!requirements.txt
+!**/package.json
+!**/*.yaml
+!**/*.yml
+!**/*.json
+
+# Keep source code
+!**/*.py
+!**/*.js
+!**/*.jsx
+!**/*.ts
+!**/*.tsx
+!**/*.html
+!**/*.css
+
+# ================================================================
+# CUDA / GPU
+# ================================================================
+*.cu.o
+*.fatbin
+*.ptx
+*.cubin
+
+# ================================================================
+# Docker
+# ================================================================
+.dockerignore
+docker-compose.override.yml
+
+# ================================================================
+# Environment variables
+# ================================================================
+.env
+.env.local
+.env.*.local
+*.env
+
+# ================================================================
+# Generated files
+# ================================================================
+*.autosave
+*.generated.*
